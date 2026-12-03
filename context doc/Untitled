@@ -1,0 +1,6 @@
+{
+    "wallet": {
+        "balance": 20000,
+        "lockedBalance": 0
+    }
+}
