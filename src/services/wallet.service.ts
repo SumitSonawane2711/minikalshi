@@ -22,7 +22,7 @@ export const addDemoBalance = async (
     const user = await User.findByIdAndUpdate(
       userId,
       { $inc: { rsBalance: amount } },
-      { new: true, session }
+      { returnDocument: "after", session }
     );
 
     if (!user) {

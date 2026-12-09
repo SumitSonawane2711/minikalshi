@@ -77,7 +77,7 @@ const validateOrderInput = (input: PlaceOrderInput) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         session,
       }
     );
@@ -114,7 +114,7 @@ const validateOrderInput = (input: PlaceOrderInput) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         session,
       }
     );
@@ -142,7 +142,7 @@ const validateOrderInput = (input: PlaceOrderInput) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         session,
         timestamps: false,
       }
@@ -179,30 +179,22 @@ const validateOrderInput = (input: PlaceOrderInput) => {
     session: mongoose.ClientSession
   ) => {
     const orderData = {
-      userId,
+      userId: new mongoose.Types.ObjectId(userId),
       orderbookId,
       stockType: input.stockType,
       price: input.price,
       qty: input.quantity,
       filledQty: 0,
-      status: "OPEN",
+      status: "OPEN" as const,
     };
   
-    if (input.side === "BUY") {
-      const [bid] = await Bid.create(
-        [orderData],
-        { session }
-      );
+    const OrderModel = input.side === "BUY" ? Bid : Ask;
   
-      return bid;
-    }
+    const order = new OrderModel(orderData);
   
-    const [ask] = await Ask.create(
-      [orderData],
-      { session }
-    );
+    await order.save({ session });
   
-    return ask;
+    return order;
   };
 
 
@@ -366,13 +358,13 @@ const validateOrderInput = (input: PlaceOrderInput) => {
       _id: marketId,
       ...(requireOpen
         ? {
-            status: "OPEN",
+            status: "OPEN" as const,
             tradingEndsAt: { $gt: new Date() },
           }
         : {}),
     };
   
-    const market = await Market.findOneAndUpdate(
+    const query = Market.findOneAndUpdate(
       filter,
       [
         {
@@ -387,12 +379,17 @@ const validateOrderInput = (input: PlaceOrderInput) => {
         },
       ],
       {
-        new: true,
+        returnDocument: "after",
         session,
         timestamps: false,
+        updatePipeline: true,
       }
     );
+    
+    
+    const market = await query;
   
+
     if (!market) {
       throw new Error("Market is not available");
     }
@@ -473,7 +470,7 @@ export const cancelOrder = async (
             },
           },
           {
-            new: true,
+            returnDocument: "after",
             session,
           }
         );
@@ -495,7 +492,7 @@ export const cancelOrder = async (
             },
           },
           {
-            new: true,
+            returnDocument: "after",
             session,
           }
         );
@@ -520,7 +517,7 @@ export const cancelOrder = async (
             },
           },
           {
-            new: true,
+            returnDocument: "after",
             session,
           }
         );
@@ -561,7 +558,7 @@ export const cancelOrder = async (
   
     const filter = {
       orderbookId: { $in: orderbookIds },
-      status: { $in: ["OPEN", "PARTIAL"] },
+      status: { $in: ["OPEN", "PARTIAL"] as const },
     };
   
     const bids = await Bid.find(filter).session(session);
@@ -599,7 +596,7 @@ export const cancelOrder = async (
             },
           },
           {
-            new: true,
+            returnDocument: "after",
             session,
           }
         );
@@ -638,7 +635,7 @@ export const cancelOrder = async (
             },
           },
           {
-            new: true,
+            returnDocument: "after",
             session,
           }
         );

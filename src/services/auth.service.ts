@@ -134,7 +134,7 @@ export class EmailAlreadyExistsError extends Error {
           ),
         },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
   
     if (!session) {

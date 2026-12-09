@@ -1,7 +1,8 @@
 
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Model, Schema, model, models } from "mongoose";
+import type { IOrder } from "../types/order.types";
 
-const bidSchema = new mongoose.Schema(
+const bidSchema = new mongoose.Schema<IOrder>(
   {
     orderbookId: {
       type: Schema.Types.ObjectId,
@@ -65,5 +66,6 @@ bidSchema.pre("validate", function () {
   }
 });
 
-export const Bid =
-  models.Bid || model("Bid", bidSchema);
+export const Bid: Model<IOrder> =
+  (models.Bid as Model<IOrder>) ||
+  model<IOrder>("Bid", bidSchema);

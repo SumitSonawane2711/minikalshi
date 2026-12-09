@@ -1,7 +1,8 @@
 
-import { Schema, model, models } from "mongoose";
+import { Model, Schema, model, models } from "mongoose";
+import type { IOrder } from "../types/order.types";
 
-const askSchema = new Schema(
+const askSchema = new Schema<IOrder>(
   {
     orderbookId: {
       type: Schema.Types.ObjectId,
@@ -65,5 +66,6 @@ askSchema.pre("validate", function () {
   }
 });
 
-export const Ask =
-  models.Ask || model("Ask", askSchema);
+export const Ask: Model<IOrder> =
+  (models.Ask as Model<IOrder>) ||
+  model<IOrder>("Ask", askSchema);

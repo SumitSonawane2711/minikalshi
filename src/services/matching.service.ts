@@ -19,7 +19,7 @@ interface MatchingInput {
   
     const filter = {
       orderbookId,
-      status: { $in: ["OPEN", "PARTIAL"] },
+      status: { $in: ["OPEN", "PARTIAL"] as const },
     };
   
     if (side === "BUY") {
@@ -179,7 +179,7 @@ export const updateOrderFill = async (
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         session,
       }
     );

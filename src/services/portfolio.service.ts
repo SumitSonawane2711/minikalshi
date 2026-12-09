@@ -1,3 +1,5 @@
+import type { Types } from "mongoose";
+import type { IMarket } from "../models/markets";
 import { StockBalance } from "../models/stockBalance";
 
 interface Holding {
@@ -16,6 +18,13 @@ interface MarketPortfolio {
   NO: Holding;
 }
 
+type PopulatedMarket = Pick<
+  IMarket,
+  "title" | "status" | "resolution" | "tradingEndsAt"
+> & {
+  _id: Types.ObjectId;
+};
+
 const emptyHolding = (): Holding => ({
   quantity: 0,
   lockedQuantity: 0,
@@ -31,7 +40,7 @@ export const getUserPortfolio = async (
       userId,
       qty: { $gt: 0 },
     })
-      .populate({
+      .populate<{ marketId: PopulatedMarket | null }>({
         path: "marketId",
         select: "title status resolution tradingEndsAt",
       })

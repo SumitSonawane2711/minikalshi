@@ -4,6 +4,9 @@ import { Market } from "../models/markets";
 import { User } from "../models/users";
 import { StockBalance } from "../models/stockBalance";
 import { TransactionLog } from "../models/tx_log";
+import { Orderbook } from "../models/orderbook";
+import { Bid } from "../models/bids";
+import { Ask } from "../models/asks";
 
 const PRICE_PER_PAIR = 100; // 100 paise = ₹1
 const MAX_SPLIT_QUANTITY = 10000;
@@ -43,7 +46,7 @@ export const splitContracts = async (
         $inc: { totalIssued: quantity },
       },
       {
-        new: true,
+        returnDocument: "after",
         session,
       }
     );
@@ -62,7 +65,7 @@ export const splitContracts = async (
         $inc: { rsBalance: -cost },
       },
       {
-        new: true,
+        returnDocument: "after",
         session,
       }
     );
@@ -92,7 +95,7 @@ export const splitContracts = async (
         },
         {
           upsert: true,
-          new: true,
+          returnDocument: "after",
           session,
         }
       );
@@ -168,7 +171,7 @@ export const mergeContracts = async (
         $inc: { totalIssued: -quantity },
       },
       {
-        new: true,
+        returnDocument: "after",
         session,
       }
     );
@@ -197,7 +200,7 @@ export const mergeContracts = async (
           $inc: { qty: -quantity },
         },
         {
-          new: true,
+          returnDocument: "after",
           session,
         }
       );
@@ -216,7 +219,7 @@ export const mergeContracts = async (
         $inc: { rsBalance: amount },
       },
       {
-        new: true,
+        returnDocument: "after",
         session,
       }
     );
@@ -290,7 +293,7 @@ export const claimContracts = async (
 
     const activeOrderFilter = {
       orderbookId: { $in: orderbookIds },
-      status: { $in: ["OPEN", "PARTIAL"] },
+      status: { $in: ["OPEN", "PARTIAL"] } as const,
     };
 
     const activeBid = await Bid.exists(
@@ -346,7 +349,7 @@ export const claimContracts = async (
           },
         },
         {
-          new: true,
+          returnDocument: "after",
           session,
         }
       );
@@ -369,7 +372,7 @@ export const claimContracts = async (
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         session,
       }
     );

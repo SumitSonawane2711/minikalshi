@@ -41,10 +41,12 @@ export const placeOrderController = async (
       data: order,
     });
   } catch (error) {
+    
     const message =
       error instanceof Error
         ? error.message
         : "Unknown error";
+
 
     const validationErrors = [
       "Invalid market ID",
@@ -57,6 +59,7 @@ export const placeOrderController = async (
 
     const conflictErrors = [
       "Market is not open for trading",
+      "Market is not available",
       "Insufficient wallet balance",
       "Insufficient available contracts",
       "Self-matching orders are not allowed",
@@ -70,7 +73,6 @@ export const placeOrderController = async (
       return res.status(409).json({ message });
     }
 
-    console.error("Order placement failed:", error);
 
     return res.status(500).json({
       message: "Failed to place order",

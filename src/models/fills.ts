@@ -1,7 +1,16 @@
 
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model, models } from "mongoose";
 
-const fillSchema = new Schema(
+export interface IFill {
+  orderbookId: mongoose.Types.ObjectId;
+  userId: mongoose.Types.ObjectId;
+  price: number;
+  qty: number;
+  type: "BUY" | "SELL";
+  isMaker: boolean;
+}
+
+const fillSchema = new Schema<IFill>(
   {
     orderbookId: {
       type: Schema.Types.ObjectId,
@@ -43,4 +52,4 @@ fillSchema.index({ userId: 1, createdAt: -1 });
 fillSchema.index({ orderbookId: 1, createdAt: -1 });
 
 export const Fill =
-  models.Fill || model("Fill", fillSchema);
+  (models.Fill as mongoose.Model<IFill>) || model<IFill>("Fill", fillSchema);

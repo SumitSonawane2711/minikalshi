@@ -1,7 +1,12 @@
 
 import mongoose, { Schema, model, models } from "mongoose";
 
-const orderbookSchema = new mongoose.Schema(
+export interface IOrderbook {
+  marketId: mongoose.Types.ObjectId;
+  type: "YES" | "NO";
+}
+
+const orderbookSchema = new mongoose.Schema<IOrderbook>(
   {
     marketId: {
       type: Schema.Types.ObjectId,
@@ -24,4 +29,5 @@ orderbookSchema.index(
 );
 
 export const Orderbook =
-  models.Orderbook || model("Orderbook", orderbookSchema);
+  (models.Orderbook as mongoose.Model<IOrderbook>) ||
+  model<IOrderbook>("Orderbook", orderbookSchema);

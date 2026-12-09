@@ -147,7 +147,7 @@ export const getMarketById = async (marketId: string) => {
           $set: { status: "OPEN" },
         },
         {
-          new: true,
+          returnDocument: "after",
           runValidators: true,
           session,
         }
@@ -195,7 +195,7 @@ export const rejectMarket = async (marketId: string) => {
         $set: { status: "REJECTED" },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );
@@ -224,7 +224,7 @@ export const rejectMarket = async (marketId: string) => {
           },
         },
         {
-          new: true,
+          returnDocument: "after",
           runValidators: true,
           session,
         }
@@ -272,7 +272,7 @@ export const rejectMarket = async (marketId: string) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );
